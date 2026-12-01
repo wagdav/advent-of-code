@@ -17,3 +17,6 @@ pom.xml.asc
 .eastwood
 
 resources/
+
+.clj-kondo
+.lsp
