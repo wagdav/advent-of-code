@@ -48,15 +48,21 @@
 (defn best-first [problem f]
   (let [start (make-node (initial-state problem))]
     (loop [explored #{}
-           frontier (priority-map start (f start))]
-      (when-let [[node cost] (peek frontier)]
-        (if (goal? problem (:state node))
+           frontier (priority-map-keyfn f (:state start) start)]
+      (when-let [[state node] (peek frontier)]
+        (if (goal? problem state)
           node
           (recur
-            (conj explored (:state node))
-            (into (pop frontier) (for [child (expand problem node)
-                                       :when (not (explored (:state child)))]
-                                   [child (f child)]))))))))
+            (conj explored state)
+            (reduce (fn [frontier child]
+                      (let [s   (:state child)
+                            old (frontier s)]
+                        (if (or (explored s)
+                                (and old (<= (:path-cost old) (:path-cost child))))
+                          frontier
+                          (assoc frontier s child))))
+                    (pop frontier)
+                    (expand problem node))))))))
 
 (defn uniform-cost [problem]
   (best-first problem :path-cost))
